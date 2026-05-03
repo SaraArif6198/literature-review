@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serverless Computing - Literature Review Presentation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a3a52;
+            --secondary: #2c5f7c;
+            --accent: #d4af37;
+            --light: #f8f9fa;
+            --dark: #1a1a1a;
+            --text: #333;
+            --border: #e0e0e0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .presentation-container {
+            width: 100%;
+            max-width: 1200px;
+            height: 90vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .slide {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            padding: 50px 80px 90px 80px;
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            opacity: 0;
+            pointer-events: none;
+            animation: none;
+            overflow: hidden;
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: all;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .slide-number {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 14px;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            color: var(--primary);
+            font-size: 42px;
+            margin-bottom: 30px;
+            line-height: 1.2;
+            font-weight: 700;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--secondary);
+            font-size: 32px;
+            margin-bottom: 25px;
+            border-bottom: 3px solid var(--accent);
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--primary);
+            font-size: 24px;
+            margin-bottom: 15px;
+            margin-top: 20px;
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        ul {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        li {
+            padding: 12px 0;
+            padding-left: 30px;
+            position: relative;
+            font-size: 18px;
+            line-height: 1.6;
+            color: var(--text);
+        }
+
+        li::before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, rgba(212,175,55,0.2) 0%, rgba(212,175,55,0.1) 100%);
+            padding: 20px;
+            border-left: 4px solid var(--accent);
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-box:hover { transform: translateY(-5px); }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 8px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .navigation {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-family: 'Source Sans Pro', sans-serif;
+            font-weight: 600;
+        }
+
+        button:hover { background: var(--secondary); transform: scale(1.05); }
+        button:disabled { background: #ccc; cursor: not-allowed; transform: scale(1); }
+
+        .progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 20px;
+        }
+
+        .cover-slide {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .cover-slide h1 { color: white; font-size: 42px; margin-bottom: 20px; }
+        .cover-slide .subtitle { font-size: 22px; margin: 20px 0; opacity: 0.95; }
+        .cover-slide .author { margin-top: 40px; font-size: 18px; opacity: 0.9; }
+
+        .tag {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin: 5px;
+            font-weight: 600;
+        }
+
+        .conclusion-box {
+            background: linear-gradient(120deg, #f6f8fa 0%, #e9ecef 100%);
+            border: 2px solid var(--accent);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .slide { padding: 40px 30px; }
+            h1 { font-size: 32px; }
+            h2 { font-size: 24px; }
+            .two-column { grid-template-columns: 1fr; }
+            .stats { grid-template-columns: 1fr; }
+        }
+
+        .key-finding {
+            background: linear-gradient(120deg, rgba(102,126,234,0.1) 0%, rgba(118,75,162,0.1) 100%);
+            border-left: 5px solid var(--secondary);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .methodology-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .method-card {
+            background: white;
+            border: 2px solid var(--border);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .method-card:hover { border-color: var(--accent); box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .method-card h4 { color: var(--primary); margin-bottom: 10px; font-size: 18px; }
+        .method-card p { font-size: 14px; color: var(--text); line-height: 1.5; }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 9px 12px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+            line-height: 1.4;
+        }
+
+        tr:nth-child(even) td { background: #f8f9fa; }
+        tr:hover td { background: rgba(212,175,55,0.1); }
+    </style>
+</head>
+<body>
+<div class="presentation-container">
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Slide 1: Cover -->
+    <div class="slide cover-slide active">
+        <h1>Serverless Computing: Performance, Architecture, Security, and Application Challenges</h1>
+        <div class="subtitle">A Literature Review — Advanced Topics in Cloud Computing</div>
+        <div class="author">
+            <strong>Sara Arif</strong> (UOC-BSCS-F2023-003)<br>
+            <em style="margin-top: 15px; display: block;">Department of Computer Science</em>
+            <div style="margin-top: 20px;">Supervisor: Sir Faizan Saleem &nbsp;|&nbsp; 2026</div>
+        </div>
+        <div style="margin-top: 40px;">
+            <span class="tag">Performance</span>
+            <span class="tag">Architecture</span>
+            <span class="tag">Security</span>
+            <span class="tag">FaaS</span>
+            <span class="tag">Cloud Computing</span>
+        </div>
+    </div>
+
+    <!-- Slide 2: Abstract / Overview -->
+    <div class="slide">
+        <div class="slide-number">2/20</div>
+        <h2>Review Overview</h2>
+        <div class="content">
+            <div class="highlight">
+                <strong>Scope:</strong> 14 peer-reviewed studies (2017–2023) across four thematic areas — Performance, Architecture, Security, and Domain Applications
+            </div>
+            <ul>
+                <li>Serverless / FaaS has <strong>transformed cloud application development</strong> — no server management, automatic scaling, pay-per-invocation</li>
+                <li>Platforms covered: <strong>AWS Lambda, Azure Functions, Google Cloud Functions</strong></li>
+                <li>Recurring problems — cold start, scheduling rigidity, composability, security opacity — are <strong>interconnected, not isolated</strong></li>
+                <li>Root causes trace to the <strong>FaaS execution model itself</strong> and provider-managed opacity</li>
+                <li>Applied evidence from <strong>bioinformatics and analytics</strong> confirms system-level constraints translate into real deployment decisions</li>
+            </ul>
+            <div class="key-finding">
+                <strong>Central Argument:</strong> Progress requires better benchmarking infrastructure, tools bridging research and practice, and greater provider transparency — not just individual domain fixes.
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Introduction — What is Serverless -->
+    <div class="slide">
+        <div class="slide-number">3/20</div>
+        <h2>Introduction: What is Serverless?</h2>
+        <div class="content">
+            <div class="two-column">
+                <div>
+                    <h3>The FaaS Model</h3>
+                    <ul>
+                        <li>Developers write <strong>application logic only</strong> — no server provisioning</li>
+                        <li>Platform handles <strong>auto-scaling, execution, billing</strong></li>
+                        <li>Event-driven: HTTP, storage events, queues trigger functions</li>
+                        <li>Ephemeral: functions are <strong>stateless and short-lived</strong></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Advantages (Hassan et al., 2021)</h3>
+                    <ul>
+                        <li>Reduced operational costs</li>
+                        <li>Improved scalability</li>
+                        <li>Simplified infrastructure management</li>
+                        <li>Faster time-to-deploy</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="highlight" style="margin-top: 20px;">
+                <strong>The Abstraction–Observability Trade-off (Castro et al., 2019):</strong> The same abstraction that enables scalability — developers cannot see the scheduler, execution environment, or isolation mechanisms — is precisely what <strong>removes the observability that reliable software engineering requires</strong>. This trade-off is the explanatory thread that runs through every domain in this review: performance variance, scheduling blind spots, and security opacity all follow from it.
+            </div>
+            <div class="conclusion-box">
+                <strong style="color: var(--primary);">Key Distinction to Maintain:</strong>
+                <p style="margin-top: 10px; font-size: 17px;">Limitations <strong>intrinsic to the FaaS model</strong> (e.g., statelessness) vs. limitations due to <strong>platform immaturity</strong> (e.g., cold start times). Conflating both leads to incorrect expectations about what engineering can fix.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Methodology -->
+    <div class="slide">
+        <div class="slide-number">4/20</div>
+        <h2>Methodology of Literature Selection</h2>
+        <div class="content">
+            <div class="stats">
+                <div class="stat-box">
+                    <span class="stat-label">Papers Selected</span>
+                    <span class="stat-number">14</span>
+                    <span class="stat-label">Peer-Reviewed</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Publication Window</span>
+                    <span class="stat-number">2017–23</span>
+                    <span class="stat-label">Maturity Period</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Databases</span>
+                    <span class="stat-number" style="font-size:18px; margin-top:10px;">ACM · IEEE · Springer · Scholar</span>
+                </div>
+            </div>
+            <div class="two-column">
+                <div>
+                    <h3>Inclusion Criteria</h3>
+                    <ul>
+                        <li>Peer-reviewed in ACM, IEEE, or Springer</li>
+                        <li>Published 2017–2023</li>
+                        <li>Covers performance, architecture, security, <em>or</em> applied domains</li>
+                        <li>Empirical findings, theoretical frameworks, or systematic synthesis</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Exclusion Criteria</h3>
+                    <ul>
+                        <li>Non-peer-reviewed (blogs, white papers)</li>
+                        <li>Microservices/containers without FaaS connection</li>
+                        <li>Pre-2017 (platforms not yet mature)</li>
+                        <li>Duplicate of a more comprehensive work</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="highlight" style="margin-top: 10px;">
+                <strong>Scope Note:</strong> This is a structured undergraduate review, not a database-wide systematic review in the manner of Wen et al. (2023) or Hassan et al. (2021). It is consistent with the scope and goals of a 6th-semester assignment. Findings skew toward AWS/Azure/GCP contexts; treat as indicative of the 2017–2023 period.
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: Evolution of Serverless -->
+    <div class="slide">
+        <div class="slide-number">5/20</div>
+        <h2>Evolution of Serverless Computing</h2>
+        <div class="content">
+            <h3>Abstraction Trajectory (Castro et al., 2019)</h3>
+            <ul>
+                <li><strong>Bare metal → VMs → Containers → FaaS</strong>: each step shifts operational burden from developer to provider</li>
+                <li>FaaS takes abstraction <strong>nearly to its full extent</strong> — but sacrifices observability into scheduling, execution, and isolation</li>
+            </ul>
+            <h3>Economics: Workload-Dependent Gains (Adzic & Chatley, 2017)</h3>
+            <ul>
+                <li>Cost reductions exceeding <strong>70%</strong> reported for some migrated deployments</li>
+                <li><strong>Equally significant finding:</strong> these gains are workload-dependent — persistent-state or latency-sensitive workloads reported <strong>no advantage or higher costs</strong>. Workload-dependence is a primary finding, not just a qualification</li>
+            </ul>
+            <div class="key-finding">
+                <strong>The Serverless Trilemma (Baldini et al., 2017):</strong> <strong>Observability, data independence, and function reuse</strong> compete as design objectives within stateless FaaS. Li et al. (2022b) confirm — <em>no principled resolution has emerged years later</em>.
+            </div>
+            <div class="highlight">
+                <strong>Research vs. Practice Gap (Taibi et al., 2020):</strong> Platform teams optimized container startups (tractable goals); academia moved to formal semantics. This divergence explains why many proposals haven't reached production.
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: Performance — Cold Start -->
+    <div class="slide">
+        <div class="slide-number">6/20</div>
+        <h2>Performance: Cold Start Latency</h2>
+        <div class="content">
+            <div class="highlight">
+                <strong>Cold Start:</strong> Function invoked with no pre-initialized container → platform must provision a new environment before executing code
+            </div>
+            <h3>Findings</h3>
+            <ul>
+                <li><strong>Li et al. (2022a):</strong> Initialization penalty ranges from <strong>tens of ms to several seconds</strong> — varies by runtime language, package size, and provider</li>
+                <li>Standard mitigations (pre-warming, container pooling) reduce frequency but <strong>introduce idle resource costs</strong></li>
+                <li><strong>Shafiei et al. (2022):</strong> Execution inconsistency under load, <strong>network latency variability</strong>, and hardware zone differences each contribute independently — cold start optimization doesn't fix these</li>
+            </ul>
+            <div class="two-column" style="margin-top: 10px;">
+                <div class="conclusion-box">
+                    <strong>Li et al. framing:</strong> Initialization latency is the <em>primary</em> performance variable
+                </div>
+                <div class="conclusion-box">
+                    <strong>Shafiei et al. framing:</strong> Broader platform-level behavioral <em>variance</em> is the more fundamental problem
+                </div>
+            </div>
+            <div class="key-finding">
+                <strong>Critical Gap:</strong> Existing literature cannot conclusively favor one framing — choosing narrow cold-start fixes may improve benchmarks <em>without</em> improving production reliability.
+            </div>
+            <div class="highlight">
+                <strong>Implementation Progress Is Real:</strong> Firecracker (microVM improves both isolation and startup over containers), REAP (prefetches files from previous cold starts), and Knative (improves function composition on Kubernetes) show genuine gains. These address <em>implementation-level</em> constraints — they do not resolve the model-level ones discussed in Section 6.
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: Performance — Benchmarking & Hardware -->
+    <div class="slide">
+        <div class="slide-number">7/20</div>
+        <h2>Performance: Benchmarking & Hardware</h2>
+        <div class="content">
+            <h3>FaaSDOM (Maissen et al., 2020)</h3>
+            <ul>
+                <li>Cross-platform benchmark suite — compute-intensive, memory-constrained, I/O-heavy workloads across AWS, Azure, GCP</li>
+                <li>Finding: <strong>Performance characteristics differ significantly across workload types and providers</strong> — no platform-agnostic optimum</li>
+                <li>Limitation: Only <strong>synthetic workload profiles</strong> — misses irregular, bursty real-deployment dynamics</li>
+            </ul>
+            <h3>Hardware-Aware Scheduling (Du et al., 2022)</h3>
+            <ul>
+                <li>Heterogeneous compute (specialized accelerators) can <strong>substantially reduce execution latency</strong> for specific workload types</li>
+                <li>Current FaaS platforms assign functions to <strong>general-purpose compute without workload classification</strong></li>
+                <li>Limiting factor is <strong>scheduler intelligence</strong>, not hardware availability</li>
+            </ul>
+            <div class="key-finding">
+                <strong>Synthesis:</strong> Performance and scheduling are not independent problems. Hardware gains require smarter scheduling; smarter scheduling requires representative benchmarks. Neither exists yet at production scale.
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: Resource Management & Scheduling -->
+    <div class="slide">
+        <div class="slide-number">8/20</div>
+        <h2>Resource Management & Scheduling</h2>
+        <div class="content">
+            <h3>Static Allocation — The Problematic Default</h3>
+            <ul>
+                <li><strong>Wen et al. (2023):</strong> Fixed-resource strategies impose a hard trade-off — over-provisioning wastes compute; under-provisioning causes latency violations</li>
+                <li>Static allocation remains the <strong>operational default</strong> in commercial FaaS despite well-documented problems — likely due to implementation complexity, lack of real workload traces for algorithm development, and risk that adaptive algorithms introduce their own latency variability</li>
+            </ul>
+            <h3>Adaptive Scheduling Proposals (Hassan et al., 2021)</h3>
+            <ul>
+                <li>Reactive queue-depth scaling, history-driven proactive allocation, priority-based differentiation</li>
+                <li>All show measurable improvements in <strong>controlled experiments</strong></li>
+                <li><strong>None</strong> evaluated against heterogeneous, unpredictable real-world workload distributions</li>
+            </ul>
+            <div class="highlight">
+                <strong>Shafiei et al. (2022) — Production Evidence:</strong> Real FaaS request-rate dynamics show <em>considerably greater variance</em> than synthetic benchmark distributions. An adaptive scheduler performing well on benchmarks <strong>may underperform static allocation during real burst events</strong>.
+            </div>
+            <div class="key-finding">
+                <strong>Du et al. (2022) Caveat:</strong> Hardware-aware classification overhead scales with invocation rate. The crossover point at which placement gains become cost-ineffective is <em>not identified</em> — a critical gap for production deployment decisions.
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 9: Architecture & Design -->
+    <div class="slide">
+        <div class="slide-number">9/20</div>
+        <h2>System Architecture & Design Issues</h2>
+        <div class="content">
+            <div class="methodology-grid">
+                <div class="method-card">
+                    <h4>Model Constraints</h4>
+                    <p>Intrinsic to stateless FaaS — not resolvable via platform upgrades (e.g., trilemma, statelessness)</p>
+                </div>
+                <div class="method-card">
+                    <h4>Platform Limitations</h4>
+                    <p>Engineering choices — addressable in principle (e.g., cold start times, concurrency limits)</p>
+                </div>
+                <div class="method-card">
+                    <h4>Specification Ambiguity</h4>
+                    <p>Deliberately vague provider docs — retry semantics, concurrency behavior left underspecified (Jangda et al., 2019). Precise specification may be commercially limiting or operationally difficult to enforce at scale.</p>
+                </div>
+            </div>
+            <h3>Key Architectural Findings</h3>
+            <ul>
+                <li><strong>Jangda et al. (2019):</strong> Multiple incompatible execution behaviors can <em>simultaneously comply</em> with provider specs — functions cannot be formally verified</li>
+                <li><strong>Baldini et al. (2017) trilemma:</strong> Composability, performance, and isolation <strong>trade off structurally</strong> — better tooling only relocates the trade-off</li>
+                <li><strong>Taibi et al. (2020):</strong> Most deployments use <strong>hybrid architectures</strong> (serverless + containers) — academic research focuses on pure-serverless, leaving hybrid gaps unstudied</li>
+            </ul>
+            <div class="highlight">
+                <strong>Hybrid Architecture Gap:</strong> AWS Lambda + ECS, Knative on Kubernetes — real production patterns. Challenges of state handoff, latency propagation, and observability across service boundaries remain largely unstudied.
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 10: Security — Demonstrated Threats -->
+    <div class="slide">
+        <div class="slide-number">10/20</div>
+        <h2>Security: Demonstrated Threats</h2>
+        <div class="content">
+            <h3>Function Injection (Marin et al., 2022)</h3>
+            <ul>
+                <li>Every trigger source (HTTP, storage, queues, streams) is a <strong>potential malicious input vector</strong></li>
+                <li>FaaS attack surface is <strong>larger than traditional web apps</strong> by design</li>
+                <li>Monitoring is harder — execution environment is <strong>not directly accessible</strong> to developers</li>
+            </ul>
+            <h3>IAM Misconfiguration</h3>
+            <ul>
+                <li>Developers routinely grant <strong>broader cloud resource permissions than necessary</strong></li>
+                <li>Compromised functions can interact with the <strong>entire cloud account</strong> if IAM policies aren't tightly scoped</li>
+                <li>Additional vectors: hardcoded credentials, insecure dependencies, unvalidated object references</li>
+            </ul>
+            <div class="two-column" style="margin-top: 15px;">
+                <div class="conclusion-box">
+                    <strong>AWS:</strong> IAM Access Analyzer + Lambda Security Hub — relatively mature tooling
+                </div>
+                <div class="conclusion-box">
+                    <strong>Azure / GCP:</strong> Defender for Cloud / Security Command Center — less serverless-specific depth documented
+                </div>
+            </div>
+            <div class="key-finding">
+                <strong>Vendor Lock-in as a Security Risk (Marin et al., 2022):</strong> Tight coupling to proprietary event formats means <strong>migrating away from a provider after a security incident becomes operationally difficult</strong>. AWS's deeper ecosystem integration arguably increases this lock-in risk more than Azure or GCP. This is a subtler threat than injection attacks, but practically significant when fast incident response is required.
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 11: Security — Theoretical Risks & Isolation -->
+    <div class="slide">
+        <div class="slide-number">11/20</div>
+        <h2>Security: Theoretical Risks & Platform Isolation</h2>
+        <div class="content">
+            <h3>Cross-Tenant Side-Channel Risks</h3>
+            <ul>
+                <li>Multiple tenants may execute on <strong>same physical hardware</strong> — shared CPU caches and memory timing are exploitable</li>
+                <li><strong>Li et al. (2022a):</strong> Runtime isolation is <em>underspecified</em> in provider documentation — researchers cannot independently verify isolation strength</li>
+                <li>Risk is theoretically credible; real-world severity <strong>remains unconfirmed</strong></li>
+            </ul>
+            <h3>Isolation Mechanisms Compared</h3>
+            <div class="stats" style="margin-top: 15px;">
+                <div class="stat-box" style="background: linear-gradient(135deg, #1a3a52, #2c5f7c);">
+                    <span class="stat-number" style="font-size:20px;">AWS</span>
+                    <span class="stat-label">Firecracker microVM — hardware-level hypervisor isolation; generally regarded as stronger than container-based approaches, though direct empirical comparisons remain limited</span>
+                </div>
+                <div class="stat-box" style="background: linear-gradient(135deg, #2c5f7c, #3a7ca5);">
+                    <span class="stat-number" style="font-size:20px;">Azure</span>
+                    <span class="stat-label">Container sandbox + network security groups — process-level isolation</span>
+                </div>
+                <div class="stat-box" style="background: linear-gradient(135deg, #3a7ca5, #4a9cc5);">
+                    <span class="stat-number" style="font-size:20px;">GCP</span>
+                    <span class="stat-label">Container + optional gVisor user-space kernel — intercepts system calls</span>
+                </div>
+            </div>
+            <div class="key-finding">
+                <strong>Shared Primitives:</strong> All three rely on Linux namespaces, cgroups, and seccomp. Firecracker adds hardware virtualization on top — but none eliminates physical CPU side-channel risk below the software boundary.
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 12: Security — The Epistemic Problem -->
+    <div class="slide">
+        <div class="slide-number">12/20</div>
+        <h2>Security: The Epistemic Problem</h2>
+        <div class="content">
+            <div class="conclusion-box" style="padding: 35px;">
+                <h3 style="text-align:center; color:var(--primary); margin-bottom:20px;">The Core Structural Problem</h3>
+                <p style="font-size: 19px; line-height: 1.8; text-align:center;">
+                    The same <strong>platform opacity that may generate isolation vulnerabilities</strong> is also what <strong>prevents researchers from measuring their severity</strong>.
+                </p>
+            </div>
+            <ul>
+                <li><strong>Hassan et al. (2021):</strong> Organizations use security tools designed for VMs/containers — these do <em>not</em> cover event-driven attack surfaces or ephemeral contexts</li>
+                <li><strong>Wen et al. (2023):</strong> Security is a <strong>disproportionately small share</strong> of serverless research despite being the top adoption barrier</li>
+                <li>Firecracker is open-source but <strong>Lambda's specific deployment config remains opaque</strong>; Azure and GCP publish high-level docs only</li>
+                <li>No standardized cross-provider security benchmarks — rigorous empirical comparison is currently <strong>not possible</strong></li>
+            </ul>
+            <div class="key-finding">
+                <strong>Two-Part Problem:</strong> (1) Volume — redirectable by research community priority. (2) Methodology — requires cloud provider cooperation, which lies <em>outside academic control</em>.
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 13: Key Studies Summary Table -->
+    <div class="slide">
+        <div class="slide-number">13/20</div>
+        <h2>Key Studies at a Glance</h2>
+        <div class="content">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Study</th>
+                            <th>Method</th>
+                            <th>Main Contribution</th>
+                            <th>Key Limitation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Hassan et al. (2021)</strong></td><td>Systematic survey</td><td>Security is top barrier; adaptive scheduling outperforms static</td><td>No production-scale validation</td></tr>
+                        <tr><td><strong>Li et al. (2022a)</strong></td><td>Literature review</td><td>Cold start is primary bottleneck; isolation underspecified</td><td>Benchmark-only evidence</td></tr>
+                        <tr><td><strong>Shafiei et al. (2022)</strong></td><td>Empirical survey</td><td>Platform variance drives production unpredictability</td><td>Cost savings are workload-conditional</td></tr>
+                        <tr><td><strong>Maissen et al. (2020)</strong></td><td>Cross-platform benchmark</td><td>No platform-agnostic performance optimum</td><td>Synthetic workloads only</td></tr>
+                        <tr><td><strong>Du et al. (2022)</strong></td><td>Hardware profiling</td><td>Hardware-aware placement reduces latency</td><td>Crossover threshold uncharacterized</td></tr>
+                        <tr><td><strong>Baldini et al. (2017)</strong></td><td>Theoretical framework</td><td>Serverless trilemma — composability vs. isolation vs. reuse</td><td>Model-level — unresolved by platform fixes</td></tr>
+                        <tr><td><strong>Marin et al. (2022)</strong></td><td>Threat taxonomy</td><td>FaaS attack surface larger than traditional cloud</td><td>Platform opacity prevents adversarial testing</td></tr>
+                        <tr><td><strong>Grzesik et al. (2022)</strong></td><td>Domain study</td><td>FaaS may expand genomic compute access</td><td>High cold start for short bioinformatics functions</td></tr>
+                        <tr><td><strong>Jangda et al. (2019)</strong></td><td>Formal semantics</td><td>Provider specs are too ambiguous for formal verification</td><td>Practical tooling not built</td></tr>
+                        <tr><td><strong>Adzic & Chatley (2017)</strong></td><td>Deployment study</td><td>&gt;70% cost reduction — but workload-dependent</td><td>Not generalizable to all workloads</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 14: Applied Domains — Big Data & Analytics -->
+    <div class="slide">
+        <div class="slide-number">14/20</div>
+        <h2>Application Domains: Big Data & Analytics</h2>
+        <div class="content">
+            <h3>Serverless for Analytics (Shafiei et al., 2022)</h3>
+            <ul>
+                <li>May reduce infrastructure costs for workloads with <strong>irregular demand patterns</strong></li>
+                <li>Precondition: workload must be <strong>decomposable into short, stateless invocations</strong> within execution time limits</li>
+                <li>Pipelines requiring <strong>intermediate state, multi-step shuffling, or coordinated output</strong> → state externalization overhead eliminates cost advantage</li>
+            </ul>
+            <h3>Broader Domains (Hassan et al., 2021)</h3>
+            <ul>
+                <li>Serverless documented across <strong>IoT event processing, ML inference serving, real-time stream analytics, and web backends</strong></li>
+                <li>Consistent pattern: workload properties predicting viability — high demand variability, coarse-grained parallelism, latency tolerance, no persistent state — hold across all these domains</li>
+            </ul>
+            <h3>What Predicts Serverless Viability</h3>
+            <div class="two-column" style="margin-top: 15px;">
+                <div>
+                    <div class="conclusion-box">
+                        <strong style="color: #27ae60;">✓ Good Fit</strong>
+                        <ul style="margin-top:10px; font-size:16px;">
+                            <li>High demand variability</li>
+                            <li>Coarse-grained parallelism</li>
+                            <li>Latency tolerance</li>
+                            <li>No persistent state</li>
+                        </ul>
+                    </div>
+                </div>
+                <div>
+                    <div class="conclusion-box">
+                        <strong style="color: #e74c3c;">✗ Poor Fit</strong>
+                        <ul style="margin-top:10px; font-size:16px;">
+                            <li>Fine-grained inter-function coordination</li>
+                            <li>Deterministic response-time SLAs</li>
+                            <li>Long-running stateful computation</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 15: Applied Domains — Bioinformatics -->
+    <div class="slide">
+        <div class="slide-number">15/20</div>
+        <h2>Application Domains: Bioinformatics</h2>
+        <div class="content">
+            <h3>Grzesik et al. (2022) — Genomic Compute on FaaS</h3>
+            <ul>
+                <li>Primary finding: FaaS may <strong>expand access to genomic-scale computation</strong> for institutions without dedicated cluster infrastructure</li>
+                <li>Addresses a real <strong>equity concern</strong> in research computing — serverless as a democratizing force</li>
+            </ul>
+            <h3>The Performance Reality</h3>
+            <ul>
+                <li>Bioinformatics workloads = <strong>short-lived, bursty invocations with high initialization overhead</strong> relative to compute time</li>
+                <li>Genomic tools designed for <strong>long-running, stateful execution</strong> on dedicated hardware — fundamentally misaligned with FaaS constraints</li>
+                <li>Adaptation requires: externalizing state, breaking computation into time-bounded units, accepting coordination overhead</li>
+                <li>Result: frequently <strong>higher end-to-end latency and cost</strong> than the original pipeline</li>
+            </ul>
+            <div class="key-finding">
+                <strong>Core Insight:</strong> Workload suitability depends not on <em>workload size</em>, but on how well the workload's <em>execution requirements fit FaaS constraints</em>. Bioinformatics pipelines are inherently stateful — a model-level mismatch, not a platform failure.
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 16: Cross-Cutting Research Gaps -->
+    <div class="slide">
+        <div class="slide-number">16/20</div>
+        <h2>Research Gaps: Cross-Cutting Deficits</h2>
+        <div class="content">
+            <h3>Gap 1: No Production-Representative Benchmarks</h3>
+            <ul>
+                <li>Li et al., Shafiei et al., Hassan et al., and Marin et al. <strong>independently acknowledge</strong> proposed solutions lack realistic workload validation</li>
+                <li>FaaSDOM (Maissen et al.) is a step forward — but <strong>misses tail behavior</strong>: demand spikes, cold-start cascades, concurrent invocation storms</li>
+                <li>This single gap <strong>partially explains</strong> divergence between research-reported gains and practitioner experience</li>
+            </ul>
+            <h3>Gap 2: Theory → Practice Translation</h3>
+            <ul>
+                <li>Formal execution models (Jangda et al.), architectural taxonomies (Li et al. 2022b), security threat frameworks (Marin et al.) are <strong>valuable but unoperationalized</strong></li>
+                <li>No static analyzers, runtime monitors, or security checklists tailored to serverless contexts have emerged from this work</li>
+            </ul>
+            <div class="highlight">
+                <strong>This review's original synthesis contribution:</strong> These two gaps are <strong>mutually reinforcing</strong> — they form a feedback loop, not a parallel list. Without production benchmarks, scheduling algorithms can't be validated. Without validated algorithms, platform teams won't adopt them. Without adoption, practitioners don't benefit from academic progress. And because security research depends on the same missing benchmarks, the loop constrains <em>all four domains simultaneously</em>. Addressing the benchmarking gap would likely benefit the field more broadly than any domain-specific fix.
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 17: Domain-Specific Research Gaps -->
+    <div class="slide">
+        <div class="slide-number">17/20</div>
+        <h2>Research Gaps: Domain-Specific</h2>
+        <div class="content">
+            <div class="methodology-grid">
+                <div class="method-card">
+                    <h4>Performance & Scheduling</h4>
+                    <p>Adaptive schedulers unvalidated at production scale. Du et al.'s hardware-aware placement crossover threshold uncharacterized. Real burst dynamics untested.</p>
+                </div>
+                <div class="method-card">
+                    <h4>Architecture</h4>
+                    <p>No principled pattern for stateful serverless computation. Hybrid deployment architectures (most common in industry) largely unstudied.</p>
+                </div>
+                <div class="method-card">
+                    <h4>Security</h4>
+                    <p>Disproportionately small research volume despite being top adoption barrier. No cross-provider security benchmarks. Provider opacity blocks rigorous study.</p>
+                </div>
+            </div>
+            <h3>The Stateful Computation Problem</h3>
+            <ul>
+                <li><strong>Path A:</strong> Accept statelessness as a hard constraint — define FaaS scope of applicability accordingly</li>
+                <li><strong>Path B:</strong> Develop hybrid models with some degree of state — at risk of losing scalability/cost benefits</li>
+                <li>The current literature has <strong>not clearly committed to either path</strong></li>
+            </ul>
+            <div class="key-finding">
+                <strong>Security Research Note (Wen et al., 2023):</strong> Volume problem = redirectable by community. Methodology problem = requires provider openness — a change outside academic control alone.
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 18: Future Research Directions -->
+    <div class="slide">
+        <div class="slide-number">18/20</div>
+        <h2>Future Research Directions</h2>
+        <div class="content">
+            <h3>Priority 1: Production-Representative Benchmarks</h3>
+            <ul>
+                <li>Most broadly needed — benefits performance, scheduling, security, and applied research simultaneously</li>
+                <li>Likely requires <strong>cross-institutional coordination</strong> and anonymized workload trace sharing from providers</li>
+            </ul>
+            <h3>Priority 2: Formal Models → Engineering Tools</h3>
+            <ul>
+                <li>Jangda et al. (2019) → <strong>static analysis tools</strong> for identifying compositions with unpredictable behavior</li>
+                <li>Li et al. (2022b) taxonomy → <strong>design pattern libraries</strong> and compositional correctness checkers</li>
+                <li>Marin et al. (2022) → <strong>serverless-native security assessment framework</strong></li>
+            </ul>
+            <h3>Priority 3: ML-Based Scheduling <em>(conditional on Priority 1)</em></h3>
+            <ul>
+                <li>RL-based dynamic scheduling and time-series pre-warming show promise in related systems domains</li>
+                <li>Value is <strong>conditional on benchmark infrastructure</strong> — learning-based schedulers trained on synthetic distributions won't generalize to real burst behavior; investing here before Priority 1 reproduces existing limitations</li>
+            </ul>
+            <h3>Priority 4: FaaS-Native Bioinformatics</h3>
+            <ul>
+                <li>Rather than adapting existing tools, redesign specific tasks (sequence alignment, variant calling) as <strong>FaaS-native implementations</strong> targeting the initialization-overhead-to-compute-time ratio</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Slide 19: Conclusion -->
+    <div class="slide">
+        <div class="slide-number">19/20</div>
+        <h2>Conclusion</h2>
+        <div class="content">
+            <div class="conclusion-box" style="padding: 30px;">
+                <h3 style="text-align:center; color:var(--primary); margin-bottom:20px;">Organized Around the Core Distinction</h3>
+                <p style="font-size: 15px; color: var(--secondary); text-align:center; margin-bottom: 15px; font-style: italic;">Intrinsic model constraints vs. implementation-level limitations — they require different responses</p>
+                <ul style="font-size: 17px; line-height: 1.8;">
+                    <li><strong>Addressable through platform engineering:</strong> Cold start latency, execution time limits, and cross-provider behavioral inconsistency — Firecracker, REAP, and Knative show this trajectory</li>
+                    <li><strong>Not addressable through engineering alone:</strong> The statelessness constraint, the composability–performance–isolation trilemma, and security opacity — these reflect characteristics of the execution model or the structural relationship between researchers and commercially controlled infrastructure</li>
+                    <li><strong>Problems are interconnected, not isolated:</strong> All four domains — performance, scheduling, architecture, security — share the same root in platform opacity and the ephemeral execution model</li>
+                    <li><strong>Applied evidence confirms:</strong> Workload suitability is determined by fit with the model's constraints, not workload size — bioinformatics and stateful analytics face model-level mismatches</li>
+                </ul>
+            </div>
+            <div class="key-finding" style="margin-top: 20px; font-size: 17px;">
+                Meaningful progress requires <strong>better benchmarking infrastructure</strong>, <strong>tools bridging formal research and engineering practice</strong>, and <strong>greater researcher access to provider-managed execution environments</strong> — advances that require collaboration beyond any single research group.
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 20: Thank You / References -->
+    <div class="slide cover-slide">
+        <h1 style="font-size: 48px; margin-bottom: 30px;">Thank You</h1>
+        <div class="subtitle" style="font-size: 24px; margin-bottom: 20px;">Questions & Discussion</div>
+
+        <div style="margin-top: 30px; font-size: 16px; opacity: 0.9; max-width: 700px; text-align: left;">
+            <strong style="font-size: 18px; display:block; margin-bottom: 12px;">Selected References</strong>
+            Hassan et al. (2021) · Li et al. (2022a, 2022b) · Shafiei et al. (2022) · Wen et al. (2023)<br>
+            Maissen et al. (2020) · Du et al. (2022) · Marin et al. (2022) · Jangda et al. (2019)<br>
+            Grzesik et al. (2022) · Baldini et al. (2017) · Castro et al. (2019) · Adzic & Chatley (2017)<br>
+            Taibi et al. (2020)
+        </div>
+
+        <div style="margin-top: 40px; font-size: 18px; opacity: 0.9;">
+            <strong>Sara Arif</strong> (UOC-BSCS-F2023-003)<br>
+            <em>Department of Computer Science · 2026</em>
+        </div>
+
+        <div style="margin-top: 30px;">
+            <span class="tag">Performance</span>
+            <span class="tag">Architecture</span>
+            <span class="tag">Security</span>
+            <span class="tag">FaaS</span>
+            <span class="tag">Serverless</span>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="navigation">
+        <button id="prevBtn" onclick="changeSlide(-1)">← Previous</button>
+        <span id="slideIndicator" style="color: var(--primary); font-weight: 600; font-size: 16px;">1 / 20</span>
+        <button id="nextBtn" onclick="changeSlide(1)">Next →</button>
+    </div>
+</div>
+
+<script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+
+    function showSlide(n) {
+        slides[currentSlide].classList.remove('active');
+        currentSlide = (n + totalSlides) % totalSlides;
+        slides[currentSlide].classList.add('active');
+        document.getElementById('prevBtn').disabled = currentSlide === 0;
+        document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        document.getElementById('slideIndicator').textContent = `${currentSlide + 1} / ${totalSlides}`;
+        document.getElementById('progressBar').style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+    }
+
+    function changeSlide(direction) {
+        showSlide(currentSlide + direction);
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') changeSlide(-1);
+        if (e.key === 'ArrowRight') changeSlide(1);
+        if (e.key === 'Home') showSlide(0);
+        if (e.key === 'End') showSlide(totalSlides - 1);
+    });
+
+    showSlide(0);
+</script>
+</body>
+</html>
